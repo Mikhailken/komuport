@@ -7,6 +7,7 @@ import { pantauKomentar, tambahKomentar, hapusKomentar } from "../services/komen
 import { selesaikanLaporan, pantauBukti } from "../services/penyelesaian.js";
 import { kompresFoto } from "../utils/kompres-foto.js";
 import { buat, formatTanggal, formatWaktu, kelasBadge, buatBlokBukti } from "../utils/tampilan.js";
+import { kirimEmailStatus } from "../services/email.js";
 
 const profil = await cekLogin("admin");
 const id = new URLSearchParams(window.location.search).get("id");
@@ -100,6 +101,7 @@ el.tombolStatus.forEach((tombol) => {
     try {
       await ubahStatus(id, baru);
       tutupFormBukti();
+      kirimEmailStatus(id).catch((e) => console.warn("Email tidak terkirim:", e))
     } catch (err) {
       console.error(err);
       alert("Gagal mengubah status. Coba lagi.");
@@ -165,6 +167,7 @@ el.formBukti.addEventListener("submit", async (e) => {
   try {
     await selesaikanLaporan(id, { catatan, foto: fotoBukti }, profil);
     tutupFormBukti();
+    kirimEmailStatus(id).catch((e) => console.warn("Email tidak terkirim:", e));
   } catch (err) {
     console.error(err);
     tampilkanPesanBukti("Gagal menyimpan bukti. Coba lagi.", "error");
