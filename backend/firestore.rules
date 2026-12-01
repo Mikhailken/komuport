@@ -7,11 +7,11 @@ rules_version = '2';
 //
 // Ringkasan aturan:
 // - Warga baru daftar -> dokumen users dibuat dengan status "menunggu".
-// - Hanya akun berstatus "aktif" (sudah diverifikasi admin) yang bisa
-//   melihat/membuat laporan dan komentar.
-// - Hanya admin yang bisa memverifikasi akun, mengubah status laporan,
-//   mengunggah bukti penyelesaian, dan menghapus laporan/komentar.
-// - Akun admin dibuat manual (tidak bisa lewat halaman Register).
+// - RT/RW memverifikasi akun warga (hanya boleh mengubah field status).
+// - Hanya akun berstatus "aktif" yang bisa melihat/membuat laporan dan komentar.
+// - Admin (petugas keamanan) mengubah status laporan, mengunggah bukti
+//   penyelesaian, dan menghapus laporan/komentar.
+// - Akun admin dan RT/RW dibuat manual (tidak bisa lewat halaman Register).
 // =====================================================================
 
 service cloud.firestore {
@@ -29,14 +29,17 @@ service cloud.firestore {
     function isAdmin() {
       return punyaProfil() && dataSaya().role == 'admin';
     }
+    function isRtRw() {
+      return punyaProfil() && dataSaya().role == 'rtrw' && dataSaya().status == 'aktif';
+    }
     function isAktif() {
       return punyaProfil() && dataSaya().status == 'aktif';
     }
 
     // ---------- Data akun ----------
     match /users/{uid} {
-      // Pemilik akun boleh lihat datanya sendiri; admin boleh lihat semua
-      allow read: if sudahLogin() && (request.auth.uid == uid || isAdmin());
+      // Pemilik akun boleh lihat datanya sendiri; admin dan RT/RW boleh lihat semua
+      allow read: if sudahLogin() && (request.auth.uid == uid || isAdmin() || isRtRw());
 
       // Saat register: hanya boleh membuat profil sendiri,
       // dan tidak boleh menjadikan diri admin / langsung aktif
@@ -45,8 +48,11 @@ service cloud.firestore {
         && request.resource.data.role == 'warga'
         && request.resource.data.status == 'menunggu';
 
-      // Verifikasi (ubah status) dan hapus akun: hanya admin
-      allow update, delete: if isAdmin();
+      // Verifikasi akun: hanya RT/RW, dan hanya boleh mengubah field status
+      allow update: if isRtRw()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isRtRw();
     }
 
     // ---------- Laporan ----------

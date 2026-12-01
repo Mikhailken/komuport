@@ -1,5 +1,5 @@
 // =========================================
-// verifikasi.js — logika halaman Verifikasi Akun (admin)
+// verifikasi.js — logika halaman Verifikasi Akun (RT/RW)
 // =========================================
 import { cekLogin, keluar } from "../services/auth.js";
 import { pantauAkunMenunggu, ubahStatusAkun } from "../services/users.js";
@@ -7,7 +7,7 @@ import { pantauAkunMenunggu, ubahStatusAkun } from "../services/users.js";
 const wadah = document.getElementById("daftar-akun");
 const jumlah = document.getElementById("jumlah-menunggu");
 
-// Tombol logout
+// Logout
 document.getElementById("tombol-logout").addEventListener("click", async (e) => {
   e.preventDefault();
   await keluar();
@@ -65,8 +65,9 @@ async function proses(uid, statusBaru, ...tombol) {
   tombol.forEach((t) => (t.disabled = true));
   try {
     await ubahStatusAkun(uid, statusBaru);
-    // Tidak perlu hapus kartu manual: listener real-time akan memperbarui daftar
+    // Daftar diperbarui otomatis oleh listener real-time
   } catch (err) {
+    console.error(err);
     alert("Gagal memperbarui status akun. Coba lagi.");
     tombol.forEach((t) => (t.disabled = false));
   }
@@ -85,6 +86,6 @@ function tampilkan(daftar) {
   daftar.forEach((akun) => wadah.append(buatKartu(akun)));
 }
 
-// Jalankan: pastikan admin, lalu pantau data secara real-time
-await cekLogin("admin");
+// Jalankan: pastikan RT/RW, lalu pantau data secara real-time
+await cekLogin("rtrw");
 pantauAkunMenunggu(tampilkan);

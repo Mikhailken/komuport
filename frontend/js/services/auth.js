@@ -1,5 +1,5 @@
 // =========================================
-// auth.js — layanan autentikasi (backend)
+// auth.js — layanan autentikasi (penghubung ke Firebase)
 // =========================================
 import { auth, db } from "./firebase-config.js";
 import {
@@ -24,7 +24,7 @@ export async function daftar(data) {
     status: "menunggu",
     dibuatPada: serverTimestamp()
   });
-  // Belum boleh masuk sebelum disetujui admin
+  // Belum boleh masuk sebelum disetujui RT/RW
   await signOut(auth);
 }
 
@@ -50,6 +50,13 @@ export async function keluar() {
   await signOut(auth);
 }
 
+// Halaman utama sesuai peran
+export function halamanUtama(role) {
+  if (role === "admin") return "dashboardadmin.html";
+  if (role === "rtrw") return "verifikasi-akun.html";
+  return "dashboarduser.html";
+}
+
 // Ubah kode error menjadi pesan bahasa Indonesia
 export function pesanError(err) {
   const kode = err.code || err.message;
@@ -60,12 +67,13 @@ export function pesanError(err) {
     "auth/invalid-credential": "Email atau kata sandi salah.",
     "auth/too-many-requests": "Terlalu banyak percobaan. Coba lagi nanti.",
     "auth/network-request-failed": "Koneksi internet bermasalah.",
-    "status-menunggu": "Akun Anda masih menunggu persetujuan admin.",
-    "status-ditolak": "Pendaftaran akun Anda ditolak. Hubungi pengurus perumahan.",
+    "status-menunggu": "Akun Anda masih menunggu persetujuan RT/RW.",
+    "status-ditolak": "Pendaftaran akun Anda ditolak. Hubungi pengurus RT/RW.",
     "profil-tidak-ada": "Data akun tidak ditemukan."
   };
   return daftarPesan[kode] || "Terjadi kesalahan. Silakan coba lagi.";
 }
+
 // Pelindung halaman: wajib login, status aktif, dan (opsional) peran tertentu
 export function cekLogin(roleWajib) {
   return new Promise((resolve) => {
@@ -86,11 +94,9 @@ export function cekLogin(roleWajib) {
 
       const profil = { uid: user.uid, ...snap.data() };
 
-      // Salah halaman? Kembalikan ke dashboard yang sesuai
+      // Salah halaman? Kembalikan ke halaman utama sesuai peran
       if (roleWajib && profil.role !== roleWajib) {
-        window.location.href = profil.role === "admin"
-          ? "dashboardadmin.html"
-          : "dashboarduser.html";
+        window.location.href = halamanUtama(profil.role);
         return;
       }
 

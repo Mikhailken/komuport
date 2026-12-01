@@ -1,7 +1,7 @@
 // =========================================
 // login.js — logika halaman login
 // =========================================
-import { masuk, pesanError } from "../services/auth.js";
+import { masuk, pesanError, halamanUtama } from "../services/auth.js";
 
 const form = document.getElementById("form-login");
 const pesan = document.getElementById("pesan");
@@ -19,12 +19,8 @@ form.addEventListener("submit", async (e) => {
 
   try {
     const profil = await masuk(form.email.value.trim(), form.password.value);
-    // Arahkan sesuai peran
-    if (profil.role === "admin") {
-      window.location.href = "dashboardadmin.html";
-    } else {
-      window.location.href = "dashboarduser.html";
-    }
+    // Arahkan sesuai peran (warga / admin / RT-RW)
+    window.location.href = halamanUtama(profil.role);
   } catch (err) {
     tampilkan(pesanError(err), "error");
     tombol.disabled = false;
