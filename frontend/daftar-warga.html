@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Warga - KomuReport</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER NAVIGASI ADMIN ===== -->
+  <header class="header">
+    <div class="header-isi">
+      <a href="dashboardadmin.html" class="brand-nama">Komu<span>Report</span></a>
+      <nav class="nav">
+        <a href="dashboardadmin.html">Dashboard</a>
+        <a href="daftar-warga.html" class="aktif">Daftar Warga</a>
+        <a href="login.html" id="tombol-logout">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div class="judul-halaman">
+      <div>
+        <h1>Daftar Warga</h1>
+        <p class="subjudul">Warga yang akunnya sudah diverifikasi oleh RT/RW</p>
+      </div>
+      <p class="jumlah-menunggu"><strong id="jumlah-warga">0</strong> warga terverifikasi</p>
+    </div>
+
+    <div class="kotak-cari">
+      <span class="ikon-cari" aria-hidden="true">⌕</span>
+      <input type="search" id="cari" placeholder="Cari nama, email, blok, atau nomor rumah..." aria-label="Cari warga">
+    </div>
+
+    <!-- Diisi otomatis oleh js/ui/daftar-warga.js -->
+    <section class="daftar-akun" id="daftar-akun">
+      <p class="kosong">Memuat data...</p>
+    </section>
+  </main>
+
+  <script type="module" src="js/ui/daftar-warga.js"></script>
+</body>
+</html>
