@@ -699,3 +699,56 @@ a:hover { text-decoration: underline; }
   from { transform: translateY(16px); opacity: 0; }
   to   { transform: none; opacity: 1; }
 }
+/* ===== 40. Form bukti penyelesaian (admin) ===== */
+.form-bukti {
+  position: relative;
+}
+/* Input file disembunyikan benar-benar, supaya tidak menutupi kotak catatan */
+.form-bukti .input-tersembunyi {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.form-bukti textarea {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 10px 12px;
+  font-family: var(--font);
+  font-size: 0.95rem;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  background: var(--putih);
+  resize: vertical;
+  box-sizing: border-box;
+}
+.form-bukti textarea:focus {
+  outline: 2px solid var(--biru-muda);
+  border-color: var(--biru-utama);
+}
+.form-bukti .kotak-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 120px;
+  padding: 16px;
+  border: 2px dashed var(--garis);
+  border-radius: var(--radius);
+  background: var(--putih);
+  text-align: center;
+  cursor: pointer;
+}
+.form-bukti .tombol-teks {
+  background: none;
+  border: none;
+  color: var(--biru-utama);
+  font-family: var(--font);
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
